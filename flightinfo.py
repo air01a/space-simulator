@@ -48,10 +48,11 @@ def columns(pairs):
 
 
 def heat_text(orbiter):
-    """Flux (kW/m2) and heat load (% of the burn-up limit) of the orbiter"""
+    """Flux (kW/m2) and heat load (% of the limit: the heat shield wear, or the
+    burn-up limit of an orbiter without shield)"""
     text = "%dkW/m2 %d%%" % (
         round(orbiter.heat_flux / 1000),
-        round(100 * orbiter.heat_load / reentry.HEAT_LOAD_MAX),
+        round(100 * orbiter.heat_load / orbiter.heat_limit()),
     )
     if orbiter.has_heat_shield():
         text += " shield"

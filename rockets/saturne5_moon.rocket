@@ -33,8 +33,10 @@ position = center
 
 # Heat shield: survives the atmospheric reentry
 # parachute = canopy diameter (m), count, deploy altitude (m), max deploy speed (m/s)
+# heat_shield = capacity, x the heat load that burns up a part without shield
+# (measured: Moon return 6.7x, low orbit reentry 2x)
 [equipment.cm]
-heat_shield = yes
+heat_shield = 9
 parachute = 25.4, 3, 3000, 200
 
 [shape.lem_descent]

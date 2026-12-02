@@ -80,14 +80,14 @@ class TestDistanceRangeHeat(unittest.TestCase):
     def test_info_columns(self):
         st = SpaceTime("scenario/m51.scn")
         o = st.orbiters.get_current_orbiter()
-        o.distance, o.heat_flux, o.heat_load = 1234e3, 350e3, 2.5e6
+        o.distance, o.heat_flux, o.heat_load = 1234e3, 350e3, 2.5e6 * 25  # Head shield: 25x
         info = st.get_info()
         header, values = info.split("\n")
         for word in ("distance", "range", "heat"):
             self.assertIn(word, header)
         self.assertIn("1234km", values)
         self.assertIn("350kW/m2", values)
-        self.assertIn("25%", values)
+        self.assertIn("kW/m2 25%", values)
         self.assertIn("shield", values)  # The M51 head has a heat shield
         # Columns aligned: each value starts under its title
         for title in ("altitude", "distance", "heat"):

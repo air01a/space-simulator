@@ -124,6 +124,45 @@ class TestReentry(unittest.TestCase):
         self.assertNotEqual(outcome, "destroyed")
         self.assertGreater(max_load, reentry.HEAT_LOAD_MAX)  # Unshielded, it would burn
 
+    def test_m51_head_slows_down_in_the_atmosphere(self):
+        # Regression: the head had a drag of 0, its speed grew until the ground
+        head = part_alone("m51", "payload")
+        r, v = reentry_state(125e3, 1400e3, -2000e3)  # Steep ballistic descent
+        head.set_attractor(earth())
+        head.set_state(r, v, 0)
+        tc = TC()
+        speeds = {}
+        while tc.t < 3000 and head.v.norm() > 0:
+            tc.t += 0.5
+            crashed = head.update_position(tc, 0.5)
+            alt = head.r.norm() - R
+            for mark in (60e3, 10e3):
+                if alt < mark and mark not in speeds:
+                    speeds[mark] = head.v.norm()
+            if crashed:
+                break
+        self.assertLess(speeds[10e3], speeds[60e3] * 0.8)
+
+    def test_shield_capacity_of_the_files(self):
+        self.assertEqual(part_alone("saturne5", "cm").shield_capacity(), 9.0)
+        self.assertEqual(part_alone("m51", "payload").shield_capacity(), 25.0)
+        self.assertEqual(part_alone("saturne5", "sm").shield_capacity(), 0.0)
+
+    def test_command_module_survives_a_lunar_return(self):
+        from math import radians, sin, cos
+        g, r = radians(6.5), R + 125e3
+        cm = part_alone("saturne5", "cm")
+        outcome, _, max_load, _ = fly(cm, Vector(r, 0.0, 0.0), Vector(-11000 * sin(g), 11000 * cos(g), 0.0), frame=0.5)
+        self.assertEqual(outcome, "landed")
+        self.assertLess(max_load, cm.heat_limit())
+
+    def test_a_too_small_shield_burns(self):
+        cm = part_alone("saturne5", "cm")
+        cm.stages.stages[0]["cm"].heat_shield = 1.5  # LEO reentry: 2x the bare limit
+        r, v = reentry_state(125e3)
+        outcome, _, _, _ = fly(cm, r, v)
+        self.assertEqual(outcome, "destroyed")
+
     def test_no_heating_out_of_the_atmosphere(self):
         rocket = part_alone("saturne5", "s-ivb")
         r = Vector(R + 300e3, 0.0, 0.0)

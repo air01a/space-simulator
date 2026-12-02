@@ -43,7 +43,7 @@ class Stage_Composant:
         self.payload = payload
         self.drag_x_surf = drag_x_surf
         equipment = equipment or parse_equipment(None)
-        self.heat_shield = equipment.heat_shield
+        self.heat_shield = equipment.heat_shield  # Capacity, 0 = none
         self.parachute = equipment.parachute
 
     def thrust(self, dt):
@@ -205,8 +205,16 @@ class Orbiter:
     def parts(self):
         return [part for stage in self.stages.stages for part in stage.values()]
 
+    # Best heat shield of the orbiter (x the bare burn-up limit), 0 if none
+    def shield_capacity(self):
+        return max((part.heat_shield for part in self.parts()), default=0.0)
+
     def has_heat_shield(self):
-        return any(part.heat_shield for part in self.parts())
+        return self.shield_capacity() > 0
+
+    # Heat load (J/m2) above which the orbiter burns up
+    def heat_limit(self):
+        return reentry.HEAT_LOAD_MAX * max(1.0, self.shield_capacity())
 
     # Stagnation point radius for the heating: the widest part of the stack
     def nose_radius(self):
@@ -261,7 +269,7 @@ class Orbiter:
         rho = self.attractor.get_density(h) if h > 0 else 0.0
         self.heat_flux = reentry.heat_flux(rho, self.v.norm(), self.nose_radius())
         self.heat_load = reentry.update_heat_load(self.heat_load, self.heat_flux, dt)
-        if self.heat_load > reentry.HEAT_LOAD_MAX and not self.has_heat_shield():
+        if self.heat_load > self.heat_limit():
             self.destroyed = True
         return self.destroyed
 

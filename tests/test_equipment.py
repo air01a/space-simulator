@@ -17,6 +17,13 @@ class TestParseEquipment(unittest.TestCase):
         self.assertTrue(eq.heat_shield)
         self.assertEqual(eq.parachute, Parachute(25.4, 3, 3000.0, 200.0))
 
+    def test_shield_capacity(self):
+        # Capacity in multiples of the burn-up limit of a bare part
+        self.assertEqual(parse_equipment({"heat_shield": "9"}).heat_shield, 9.0)
+        self.assertEqual(parse_equipment({"heat_shield": "yes"}).heat_shield, 10.0)
+        self.assertEqual(parse_equipment({"heat_shield": "no"}).heat_shield, 0.0)
+        self.assertEqual(parse_equipment({"heat_shield": "-3"}).heat_shield, 0.0)  # Invalid
+
     def test_invalid_keeps_default(self):
         eq = parse_equipment({"heat_shield": "maybe", "parachute": "25, -3, 3000, 200"})
         self.assertFalse(eq.heat_shield)

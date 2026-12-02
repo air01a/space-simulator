@@ -14,19 +14,27 @@ class Parachute:
     max_speed: float  # ... and below this speed, m/s
 
 
+# Heat shield capacity: heat load it withstands, in multiples of the burn-up
+# limit of a bare part (reentry.HEAT_LOAD_MAX). "yes" gives this default
+DEFAULT_SHIELD = 10.0
+
+
 @dataclass(frozen=True)
 class Equipment:
-    heat_shield: bool = False
+    heat_shield: float = 0.0  # Capacity (x the bare limit), 0 = no shield
     parachute: Parachute = None
 
 
-def _bool(value):
+def _shield(value):
     value = value.strip().lower()
-    if value in ("1", "true", "yes", "on"):
-        return True
-    if value in ("0", "false", "no", "off"):
-        return False
-    raise ValueError(value)
+    if value in ("true", "yes", "on"):
+        return DEFAULT_SHIELD
+    if value in ("false", "no", "off"):
+        return 0.0
+    capacity = float(value)
+    if capacity < 0:
+        raise ValueError(value)
+    return capacity
 
 
 def _parachute(value):
@@ -39,7 +47,7 @@ def _parachute(value):
     return chute
 
 
-PARSERS = {"heat_shield": _bool, "parachute": _parachute}
+PARSERS = {"heat_shield": _shield, "parachute": _parachute}
 
 
 def parse_equipment(section):

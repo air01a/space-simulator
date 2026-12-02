@@ -20,7 +20,7 @@ stage2 = 170,3200,1000,12000,0
 stage3 = 50,3200,400,3000,0
 
 [stage4]
-payload = 0,0,1500,0,0
+payload = 0,0,1500,0,0.15
 
 # Shapes for the 2D drawing of the rocket (meters)
 [shape.stage1]
@@ -57,5 +57,7 @@ color = #f2f2f2
 position = center
 
 # Head: reentry body with a heat shield (survives the atmospheric reentry)
+# heat_shield = capacity, x the heat load that burns up a part without shield
+# (measured: steep ballistic reentry up to 17x)
 [equipment.payload]
-heat_shield = yes
+heat_shield = 25
